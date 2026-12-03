@@ -421,7 +421,7 @@ function viewLessons() {
       t(" "),
       l.verified ? null : el("span", { class: "tag pending", text: "未整備" }),
       el("br"),
-      el("span", { class: "muted", text: `教材 p.${l.page} / 確認問題 ${qCount}問` }),
+      el("span", { class: "muted", text: `${l.page ? `教材 p.${l.page} / ` : ""}確認問題 ${qCount}問` }),
     ]);
   })));
 
@@ -453,7 +453,7 @@ function viewLesson() {
   const kids = [
     el("button", { class: "ghost", onclick: () => setView("lessons") }, "← 一覧へ"),
     card([
-      el("p", { class: "muted", text: `${catTitle(l.categoryId)} / 教材 p.${l.page}` }),
+      el("p", { class: "muted", text: `${catTitle(l.categoryId)}${l.page ? ` / 教材 p.${l.page}` : ""}` }),
       el("h2", { text: l.title }),
       l.verified ? null : el("p", {}, [el("span", { class: "tag pending", text: "未整備（照合中）" })]),
     ]),
@@ -659,7 +659,7 @@ function viewQuizQuestion() {
     ]),
     el("p", {}, [
       el("span", { class: "tag", text: `${catTitle(question.categoryId)}・${tag}` }),
-      el("span", { class: "small", text: `　教材 p.${question.page}` }),
+      question.page ? el("span", { class: "small", text: `　教材 p.${question.page}` }) : null,
     ]),
     el("p", { class: "lesson-text", text: question.prompt }),
   ]));
@@ -675,11 +675,15 @@ function viewQuizQuestion() {
 
   const opts = el("div", { role: "group", "aria-label": "選択肢" },
     question.options.map(o => {
-      const pressed = q.selected === o.id;
+      const pressed = !q.answered && q.selected === o.id;
       const cls = q.answered
         ? o.id === question.correctId ? "opt correct" : o.id === q.selected ? "opt wrong" : "opt"
         : "opt";
-      const b = el("button", { class: cls, "aria-pressed": pressed, disabled: q.answered || q.saving }, o.text);
+      // aria-pressed must be the literal strings "true"/"false": el() writes
+      // boolean attributes as presence-only (""), which the CSS selector
+      // [aria-pressed="true"] can never match — that bug made selections
+      // invisible.
+      const b = el("button", { class: cls, "aria-pressed": pressed ? "true" : "false", disabled: q.answered || q.saving }, o.text);
       b.addEventListener("click", () => {
         if (q.answered || q.saving) return;
         q.selected = o.id;
@@ -711,7 +715,7 @@ function viewQuizQuestion() {
       el("div", { class: `answer-box ${last ? "" : "wrong"}` }, [
         el("p", { text: last ? "正解です" : `不正解。正解：${question.options.find(o => o.id === question.correctId)?.text}` }),
         el("p", { class: "lesson-text", text: question.explanation }),
-        el("p", { class: "small", text: `根拠：教材 p.${question.page}` }),
+        question.page ? el("p", { class: "small", text: `根拠：教材 p.${question.page}` }) : null,
         lessonImages(question.lessonId).length
           ? el("button", { class: "ghost", onclick: () =>
               openImageOverlay(`教材 p.${question.page}（原本）`, lessonImages(question.lessonId), null) }, "原本ページを開く")

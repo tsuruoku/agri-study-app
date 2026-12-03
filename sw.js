@@ -9,7 +9,7 @@
 //   gates that on user confirmation outside an active quiz).
 // - imported textbook packages are never requested or cached over HTTP.
 
-const VERSION = "836b339a150e";
+const VERSION = "afe6c14d8f58";
 const CACHE = `agri-shell-${VERSION}`;
 const SHELL = [
   "./",

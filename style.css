@@ -164,13 +164,23 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   background: #fff;
   margin-bottom: 8px;
 }
+/* Picked-but-unanswered: deep leaf fill + ring + dot marker so the choice is
+   obvious at a glance even outdoors on a phone. */
 .opt[aria-pressed="true"] {
   border-color: var(--leaf);
-  background: var(--leaf-soft);
+  background: #cfdfc0;
   font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px var(--leaf);
 }
-.opt.correct { border-color: var(--leaf); background: var(--leaf-soft); }
-.opt.wrong { border-color: var(--tomato); background: rgba(180,68,47,0.1); }
+.opt[aria-pressed="true"]::before {
+  content: "●";
+  color: var(--leaf);
+  margin-right: 0.45em;
+}
+.opt.correct { border-color: var(--leaf); background: var(--leaf-soft); font-weight: 700; }
+.opt.correct::before { content: "○"; color: var(--leaf); font-weight: 700; margin-right: 0.45em; }
+.opt.wrong { border-color: var(--tomato); background: rgba(180,68,47,0.16); }
+.opt.wrong::before { content: "×"; color: var(--tomato); font-weight: 700; margin-right: 0.45em; }
 
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 .field label { font-size: 0.8rem; color: var(--muted); }
