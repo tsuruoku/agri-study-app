@@ -119,15 +119,29 @@ try {
     if (!opt) return 'no-options';
     opt.click();
     await new Promise(r => setTimeout(r, 150));
+    // Selection feedback: the tapped option must carry aria-pressed="true" and
+    // render with a visibly distinct background from the other options.
+    const picked = document.querySelector('.opt[aria-pressed="true"]');
+    if (!picked) return 'no-pressed-state';
+    const other = [...document.querySelectorAll('.opt')].find(o => o !== picked);
+    const bgPicked = getComputedStyle(picked).backgroundColor;
+    const bgOther = other ? getComputedStyle(other).backgroundColor : 'n/a';
+    const pressedDistinct = bgPicked !== bgOther;
     const submit = [...document.querySelectorAll('button')].find(b => b.textContent === '回答する');
     submit.click();
     submit.click(); // double-tap must not double-record
     await new Promise(r => setTimeout(r, 700));
     const s = window.__agri.state();
     const revealed = document.getElementById('app').innerText.includes('正解');
-    return { attempts: s.attempts, revealed, saving: s.quiz?.saving };
+    // After answering, the selection ring must be gone and correct/wrong marks shown.
+    const post = document.querySelector('.opt[aria-pressed="true"]');
+    const marked = document.querySelector('.opt.correct');
+    return { attempts: s.attempts, revealed, saving: s.quiz?.saving, pressedDistinct,
+             postPressedGone: !post, correctMarked: !!marked };
   })()`);
   ok("double-submit records exactly one attempt + reveals key", answered?.attempts === 1 && answered?.revealed === true, JSON.stringify(answered));
+  ok("selection feedback: pressed style distinct, cleared after answering, correct marked",
+    answered?.pressedDistinct === true && answered?.postPressedGone === true && answered?.correctMarked === true, JSON.stringify(answered));
 
   // 5b. Lesson small-quiz flow: lesson → 小テスト → answer all → result → 次の節へ
   const lessonQuiz = await evaljs(call, `(async () => {
